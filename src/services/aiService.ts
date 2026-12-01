@@ -7,8 +7,7 @@ import {
 } from '../types/nutrition';
 
 const GEMINI_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-const GROQ_CHAT_MODEL = 'llama-3.3-70b-versatile';
-const GROQ_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+const GROQ_CHAT_MODELS = ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
 
 interface GeminiPart {
   text?: string;
@@ -72,33 +71,41 @@ async function callGeminiWithRotation(
 async function callGroq(
   apiKey: string,
   messages: { role: 'system' | 'user' | 'assistant'; content: unknown }[],
-  model = GROQ_CHAT_MODEL,
   jsonMode = false
 ): Promise<string> {
   if (!apiKey.trim()) throw new Error('Chưa cấu hình khóa trò chuyện');
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey.trim()}`,
-    },
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature: jsonMode ? 0.2 : 0.75,
-      ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
-    }),
-  });
+  const errors: string[] = [];
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => res.statusText);
-    throw new Error(`Groq (${res.status}): ${errText.slice(0, 140)}`);
+  for (const model of GROQ_CHAT_MODELS) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey.trim()}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: jsonMode ? 0.2 : 0.75,
+          ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+        }),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => res.statusText);
+        throw new Error(`Groq ${model} (${res.status}): ${errText.slice(0, 140)}`);
+      }
+
+      const data = await res.json();
+      const content = data?.choices?.[0]?.message?.content;
+      if (!content) throw new Error('Empty response');
+      return content;
+    } catch (e) {
+      errors.push(e instanceof Error ? e.message : String(e));
+    }
   }
-
-  const data = await res.json();
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) throw new Error('Empty response');
-  return content;
+  throw new Error(errors.join(' | ') || 'Lỗi kết nối Groq');
 }
 
 function parseFoodArray(rawText: string): DetectedFoodItem[] {
@@ -153,31 +160,12 @@ export async function analyzeFoodPhoto(
     ? `${FOOD_JSON_SCHEMA_PROMPT}\nGhi chú thêm: "${extraNote}"`
     : `${FOOD_JSON_SCHEMA_PROMPT}\nNhận diện tất cả món ăn, đồ uống hoặc bảng thành phần dinh dưỡng trong ảnh.`;
 
-  try {
-    const text = await callGeminiWithRotation(
-      settings,
-      [{ text: prompt }, { inlineData: { mimeType, data: base64 } }],
-      true
-    );
-    return parseFoodArray(text);
-  } catch (err) {
-    if (!settings.groqKey.trim()) throw err;
-    const text = await callGroq(
-      settings.groqKey,
-      [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: prompt },
-            { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}` } },
-          ],
-        },
-      ],
-      GROQ_VISION_MODEL,
-      false
-    );
-    return parseFoodArray(text);
-  }
+  const text = await callGeminiWithRotation(
+    settings,
+    [{ text: prompt }, { inlineData: { mimeType, data: base64 } }],
+    true
+  );
+  return parseFoodArray(text);
 }
 
 export async function analyzeFoodText(userText: string, settings: ApiSettings): Promise<DetectedFoodItem[]> {
@@ -188,7 +176,7 @@ export async function analyzeFoodText(userText: string, settings: ApiSettings): 
     return parseFoodArray(text);
   } catch (err) {
     if (!settings.groqKey.trim()) throw err;
-    const text = await callGroq(settings.groqKey, [{ role: 'user', content: prompt }], GROQ_CHAT_MODEL, true);
+    const text = await callGroq(settings.groqKey, [{ role: 'user', content: prompt }], true);
     return parseFoodArray(text);
   }
 }
@@ -210,7 +198,7 @@ ${userPrompt ? `- Yêu cầu cụ thể của người dùng: "${userPrompt}"` :
     return parseFoodArray(text);
   } catch (err) {
     if (!settings.groqKey.trim()) throw err;
-    const text = await callGroq(settings.groqKey, [{ role: 'user', content: prompt }], GROQ_CHAT_MODEL, true);
+    const text = await callGroq(settings.groqKey, [{ role: 'user', content: prompt }], true);
     return parseFoodArray(text);
   }
 }
@@ -249,7 +237,7 @@ Dữ liệu hôm nay của ${profile.name}:
   }));
 
   try {
-    return await callGroq(settings.groqKey, [{ role: 'system', content: systemPrompt }, ...recent], GROQ_CHAT_MODEL, false);
+    return await callGroq(settings.groqKey, [{ role: 'system', content: systemPrompt }, ...recent], false);
   } catch (groqErr) {
     const transcript = recent.map((m) => `${m.role === 'user' ? 'Người dùng' : 'Coach'}: ${m.content}`).join('\n');
     try {
@@ -341,8 +329,8 @@ export async function testAdminConnections(settings: ApiSettings): Promise<{
   const checkGroq = async (key: string) => {
     if (!key.trim()) return { ok: false, msg: 'Trống' };
     try {
-      await callGroq(key.trim(), [{ role: 'user', content: 'OK' }], GROQ_CHAT_MODEL, false);
-      return { ok: true, msg: 'Hoạt động tốt' };
+      await callGroq(key.trim(), [{ role: 'user', content: 'OK' }], false);
+      return { ok: true, msg: `Hoạt động tốt (${GROQ_CHAT_MODELS[0]})` };
     } catch (e) {
       return { ok: false, msg: e instanceof Error ? e.message : 'Lỗi' };
     }
