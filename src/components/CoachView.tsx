@@ -44,10 +44,12 @@ export const CoachView: React.FC<CoachViewProps> = ({
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [addedKey, setAddedKey] = useState<string | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages, loading]);
 
   const remainingCal = Math.max(0, targets.calories - dailyStats.consumedCalories);
@@ -215,7 +217,7 @@ export const CoachView: React.FC<CoachViewProps> = ({
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:px-5">
+      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 sm:px-5">
         {messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-3xl bg-white/80 text-teal-600 shadow-sm">
@@ -286,7 +288,6 @@ export const CoachView: React.FC<CoachViewProps> = ({
             Trợ lý đang suy nghĩ...
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       {/* Input Bar */}

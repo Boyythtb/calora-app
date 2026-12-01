@@ -88,6 +88,11 @@ export function App() {
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>(() => storage.getChatHistory());
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
+
+  // Always reset scroll to top when switching tabs (prevents iOS header push-up)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [activeTab]);
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayStr());
   const [loggerOpen, setLoggerOpen] = useState(false);
   const [loggerMeal, setLoggerMeal] = useState<MealType>('breakfast');

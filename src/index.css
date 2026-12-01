@@ -78,7 +78,7 @@
 
 /* Safe area for mobile (iPhone Dynamic Island / Notch & Home Indicator) */
 .pt-safe {
-  padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.75rem));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1rem);
 }
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
