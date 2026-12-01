@@ -163,7 +163,7 @@ export const CoachView: React.FC<CoachViewProps> = ({
   };
 
   return (
-    <div className="liquid-glass flex h-[calc(100vh-195px)] min-h-[500px] flex-col overflow-hidden rounded-[28px] lg:h-[calc(100vh-110px)]">
+    <div className="liquid-glass flex h-[calc(100dvh-220px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[380px] flex-col overflow-hidden rounded-[28px] lg:h-[calc(100vh-110px)]">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-200/60 px-5 py-4">
         <div className="flex items-center gap-3">

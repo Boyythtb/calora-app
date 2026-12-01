@@ -392,6 +392,8 @@ export function App() {
   return (
     <div className="min-h-screen">
       <AmbientBackground />
+      {/* Subtle iOS Status Bar Scrim so scrolled content never clashes with clock/notch */}
+      <div className="top-safe-scrim pointer-events-none fixed inset-x-0 top-0 z-40 bg-[#F4F7FB]/80 backdrop-blur-md lg:hidden" />
 
       <div className="mx-auto flex max-w-[1320px]">
         {/* === DESKTOP LIQUID GLASS SIDEBAR === */}
@@ -465,7 +467,7 @@ export function App() {
         </aside>
 
         {/* === MAIN CONTENT === */}
-        <main className="w-full flex-1 px-4 pt-4 pb-28 sm:px-6 lg:py-6 lg:pr-6 lg:pl-2">
+        <main className="pt-safe w-full flex-1 px-4 pb-32 sm:px-6 lg:py-6 lg:pr-6 lg:pl-2">
           {/* Top Header */}
           <header className="mb-4 flex items-center justify-between gap-3">
             <div>

@@ -106,7 +106,8 @@ function parseFoodArray(rawText: string): DetectedFoodItem[] {
     .replace(/```json/gi, '')
     .replace(/```/g, '')
     .trim();
-  const parsed = JSON.parse(cleaned);
+  const jsonMatch = cleaned.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+  const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
   const items = Array.isArray(parsed) ? parsed : parsed.items || parsed.foods || [];
   return items.map((item: Record<string, unknown>) => ({
     name: String(item.name || 'Món ăn'),
@@ -173,7 +174,7 @@ export async function analyzeFoodPhoto(
         },
       ],
       GROQ_VISION_MODEL,
-      true
+      false
     );
     return parseFoodArray(text);
   }

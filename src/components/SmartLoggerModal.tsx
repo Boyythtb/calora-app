@@ -87,6 +87,7 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
   // AI Photo state
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoData, setPhotoData] = useState<{ base64: string; mimeType: string } | null>(null);
   const [photoNote, setPhotoNote] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -161,8 +162,27 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
     onClose();
   };
 
+  const runPhotoAnalysis = async (base64: string, mimeType: string, note: string) => {
+    setAiError(null);
+    setAiLoading(true);
+    setDetectedItems([]);
+    try {
+      const items = await analyzeFoodPhoto(base64, mimeType, apiSettings, note);
+      if (items.length === 0) {
+        setAiError('Chưa nhận diện rõ món ăn trong ảnh này. Bạn hãy thử chụp gần hơn hoặc thêm ghi chú rồi bấm Phân tích lại nhé.');
+      } else {
+        setDetectedItems(items.map((it) => ({ ...it, multiplier: 1 })));
+      }
+    } catch {
+      setAiError('Không thể phân tích ảnh lúc này. Vui lòng thử lại hoặc chuyển sang tab Nói / Gõ để nhập nhanh.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setAiError(null);
     setAiLoading(true);
@@ -170,12 +190,11 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
     try {
       const compressed = await compressImageToBase64(file, 800, 0.82);
       setPhotoPreview(compressed.previewUrl);
-      const items = await analyzeFoodPhoto(compressed.base64, compressed.mimeType, apiSettings, photoNote);
-      setDetectedItems(items.map((it) => ({ ...it, multiplier: 1 })));
+      setPhotoData({ base64: compressed.base64, mimeType: compressed.mimeType });
+      await runPhotoAnalysis(compressed.base64, compressed.mimeType, photoNote);
     } catch {
-      setAiError('Không thể phân tích ảnh lúc này. Vui lòng thử lại hoặc gõ mô tả món ăn.');
-    } finally {
       setAiLoading(false);
+      setAiError('Không thể đọc ảnh này. Vui lòng chọn ảnh khác nhé.');
     }
   };
 
@@ -581,12 +600,11 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
               )}
 
               {tab === 'photo' && (
-                <div className="space-y-4">
+                <div className="space-y-3.5 pb-4">
                   <input
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
-                    capture="environment"
                     onChange={handlePhotoChange}
                     className="hidden"
                   />
@@ -595,32 +613,58 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
                     type="text"
                     value={photoNote}
                     onChange={(e) => setPhotoNote(e.target.value)}
-                    placeholder="Ghi chú thêm (tùy chọn, vd: ít đường, không da...)"
-                    className="w-full rounded-2xl border border-white/80 bg-white/80 px-4 py-2.5 text-xs text-slate-800 outline-none focus:border-teal-500"
+                    placeholder="Ghi chú thêm (tùy chọn, vd: 1 ly nước lọc, ít đường...)"
+                    className="w-full rounded-2xl border border-white/80 bg-white/85 px-4 py-2.5 text-xs text-slate-800 outline-none focus:border-teal-500"
                   />
 
-                  <motion.button
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex w-full flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-teal-300/80 bg-white/60 p-6 text-center transition hover:bg-white/85"
-                  >
+                  <div className="relative overflow-hidden rounded-3xl border-2 border-dashed border-teal-300/80 bg-white/60 p-4 text-center">
                     {photoPreview ? (
-                      <img src={photoPreview} alt="Món ăn" className="max-h-48 rounded-2xl object-cover shadow-md" />
+                      <div className="relative flex flex-col items-center">
+                        <img src={photoPreview} alt="Món ăn" className="max-h-44 rounded-2xl object-cover shadow-md" />
+                        {aiLoading && (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-2xl bg-slate-900/45 text-white backdrop-blur-xs">
+                            <Loader2 className="h-6 w-6 animate-spin" />
+                            <span className="text-xs font-bold">Đang nhận diện món ăn...</span>
+                          </div>
+                        )}
+                      </div>
                     ) : (
-                      <>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex w-full flex-col items-center justify-center gap-2 py-4"
+                      >
                         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-sky-500 text-white shadow-md">
                           <Camera className="h-6 w-6" />
                         </div>
-                        <p className="text-sm font-bold text-slate-800">Chụp ảnh món ăn hoặc nhãn dinh dưỡng</p>
-                        <p className="text-xs text-slate-500">Tự động nhận diện từng món, ước lượng khẩu phần & macro</p>
-                      </>
+                        <p className="text-sm font-bold text-slate-800">Chụp hoặc chọn ảnh món ăn</p>
+                        <p className="text-xs text-slate-500">Hỗ trợ cả ảnh món ăn & bảng thành phần dinh dưỡng</p>
+                      </motion.button>
                     )}
-                  </motion.button>
+                  </div>
 
-                  {aiLoading && (
-                    <div className="flex items-center justify-center gap-2 rounded-2xl bg-white/80 py-4 text-xs font-semibold text-teal-700">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Đang phân tích hình ảnh...
+                  {photoPreview && (
+                    <div className="flex gap-2">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={aiLoading}
+                        className="flex-1 rounded-2xl bg-white/85 py-2.5 text-xs font-bold text-slate-700 shadow-xs disabled:opacity-50"
+                      >
+                        Chọn ảnh khác
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => photoData && runPhotoAnalysis(photoData.base64, photoData.mimeType, photoNote)}
+                        disabled={aiLoading || !photoData}
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-teal-600 to-sky-600 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+                      >
+                        {aiLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                        Phân tích lại
+                      </motion.button>
                     </div>
                   )}
 

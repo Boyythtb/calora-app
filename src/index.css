@@ -76,9 +76,15 @@
   animation: waveShift 5s linear infinite;
 }
 
-/* Safe area for mobile */
+/* Safe area for mobile (iPhone Dynamic Island / Notch & Home Indicator) */
+.pt-safe {
+  padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.75rem));
+}
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.top-safe-scrim {
+  height: env(safe-area-inset-top);
 }
 
 /* Clean Scrollbar */
