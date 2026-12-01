@@ -1,0 +1,209 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Calora Nutrition Tracking App
+// ===============================================================
+//
+// All user data is strictly isolated per authenticated Firebase Auth user.
+//
+// Collection: users
+// Document ID: {userId} (must match request.auth.uid)
+// Fields:
+//   - profile: map (optional on partial merge, validated if present)
+//       Allowed keys: name (string, 0..100), gender ('female'|'male'),
+//       age (number, 10..120), heightCm (number, 80..260),
+//       weightKg (number, 20..300), targetWeightKg (number, 20..300),
+//       activityLevel ('sedentary'|'light'|'moderate'|'active'|'very_active'),
+//       goal ('lose'|'maintain'|'gain'), weeklyRateKg (number, 0..2),
+//       dietPreset ('balanced'|'high_protein'|'eat_clean'|'low_carb'|'keto'),
+//       waterGoalMl (number, 200..10000), eatBackExerciseCalories (bool),
+//       fastingEnabled (bool), fastingTargetHours (number, 1..72),
+//       onboarded (bool)
+//   - fasting: map (optional on partial merge, validated if present)
+//       Allowed keys: isActive (bool), startTime (number >= 0 or null),
+//       targetHours (number, 1..72)
+//   - favoriteIds: list of strings (optional, max 200 items)
+//   - customFoods: list of maps (optional, max 200 items)
+//   - updatedAt: number (required, > 0, epoch timestamp in ms)
+//
+// Subcollection: users/{userId}/days
+// Document ID: {dateId} (YYYY-MM-DD)
+// Fields:
+//   - date: string (required, immutable, must equal dateId and match YYYY-MM-DD)
+//   - waterMl: number (optional, 0..20000)
+//   - foodLogs: list of maps (optional, max 100 items per day)
+//   - exerciseLogs: list of maps (optional, max 50 items per day)
+//   - updatedAt: number (required, > 0, epoch timestamp in ms)
+//
+// Subcollection: users/{userId}/weights
+// Document ID: {dateId} (YYYY-MM-DD)
+// Fields:
+//   - date: string (required, immutable, must equal dateId and match YYYY-MM-DD)
+//   - weightKg: number (required, 20..300)
+//   - note: string or null (optional, max 200 chars)
+//   - updatedAt: number (required, > 0, epoch timestamp in ms)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDateId(dateId) {
+      return dateId is string && dateId.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimestampMs(val) {
+      return val is number && val > 0;
+    }
+
+    function isValidList(listData, maxSize) {
+      return listData is list && listData.size() <= maxSize;
+    }
+
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map && mapData.keys().hasOnly(allowedKeys);
+    }
+
+    function isNumberInRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidProfile(p) {
+      return isValidMap(p, [
+               'name', 'gender', 'age', 'heightCm', 'weightKg',
+               'targetWeightKg', 'activityLevel', 'goal', 'weeklyRateKg',
+               'dietPreset', 'waterGoalMl', 'eatBackExerciseCalories',
+               'fastingEnabled', 'fastingTargetHours', 'onboarded'
+             ]) &&
+             (!('name' in p) || (p.name is string && p.name.size() <= 100)) &&
+             (!('gender' in p) || p.gender in ['female', 'male']) &&
+             (!('age' in p) || isNumberInRange(p.age, 10, 120)) &&
+             (!('heightCm' in p) || isNumberInRange(p.heightCm, 80, 260)) &&
+             (!('weightKg' in p) || isNumberInRange(p.weightKg, 20, 300)) &&
+             (!('targetWeightKg' in p) || isNumberInRange(p.targetWeightKg, 20, 300)) &&
+             (!('activityLevel' in p) || p.activityLevel in ['sedentary', 'light', 'moderate', 'active', 'very_active']) &&
+             (!('goal' in p) || p.goal in ['lose', 'maintain', 'gain']) &&
+             (!('weeklyRateKg' in p) || isNumberInRange(p.weeklyRateKg, 0, 2)) &&
+             (!('dietPreset' in p) || p.dietPreset in ['balanced', 'high_protein', 'eat_clean', 'low_carb', 'keto']) &&
+             (!('waterGoalMl' in p) || isNumberInRange(p.waterGoalMl, 200, 10000)) &&
+             (!('eatBackExerciseCalories' in p) || p.eatBackExerciseCalories is bool) &&
+             (!('fastingEnabled' in p) || p.fastingEnabled is bool) &&
+             (!('fastingTargetHours' in p) || isNumberInRange(p.fastingTargetHours, 1, 72)) &&
+             (!('onboarded' in p) || p.onboarded is bool);
+    }
+
+    function isValidFasting(f) {
+      return isValidMap(f, ['isActive', 'startTime', 'targetHours']) &&
+             (!('isActive' in f) || f.isActive is bool) &&
+             (!('startTime' in f) || f.startTime == null || (f.startTime is number && f.startTime >= 0)) &&
+             (!('targetHours' in f) || isNumberInRange(f.targetHours, 1, 72));
+    }
+
+    function isValidUserDoc(data) {
+      return hasOnlyAllowedFields(['profile', 'fasting', 'favoriteIds', 'customFoods', 'updatedAt']) &&
+             hasRequiredFields(['updatedAt']) &&
+             isValidTimestampMs(data.updatedAt) &&
+             (!('profile' in data) || isValidProfile(data.profile)) &&
+             (!('fasting' in data) || isValidFasting(data.fasting)) &&
+             (!('favoriteIds' in data) || (
+               isValidList(data.favoriteIds, 200) &&
+               (data.favoriteIds.size() == 0 || (data.favoriteIds[0] is string && data.favoriteIds[0].size() <= 100))
+             )) &&
+             (!('customFoods' in data) || (
+               isValidList(data.customFoods, 200) &&
+               (data.customFoods.size() == 0 || data.customFoods[0] is map)
+             ));
+    }
+
+    function isValidDayDoc(data, dateId) {
+      return isValidDateId(dateId) &&
+             hasOnlyAllowedFields(['date', 'waterMl', 'foodLogs', 'exerciseLogs', 'updatedAt']) &&
+             hasRequiredFields(['date', 'updatedAt']) &&
+             data.date is string &&
+             data.date == dateId &&
+             isValidTimestampMs(data.updatedAt) &&
+             (!('waterMl' in data) || isNumberInRange(data.waterMl, 0, 20000)) &&
+             (!('foodLogs' in data) || (
+               isValidList(data.foodLogs, 100) &&
+               (data.foodLogs.size() == 0 || data.foodLogs[0] is map)
+             )) &&
+             (!('exerciseLogs' in data) || (
+               isValidList(data.exerciseLogs, 50) &&
+               (data.exerciseLogs.size() == 0 || data.exerciseLogs[0] is map)
+             ));
+    }
+
+    function isValidWeightDoc(data, dateId) {
+      return isValidDateId(dateId) &&
+             hasOnlyAllowedFields(['date', 'weightKg', 'note', 'updatedAt']) &&
+             hasRequiredFields(['date', 'weightKg', 'updatedAt']) &&
+             data.date is string &&
+             data.date == dateId &&
+             isNumberInRange(data.weightKg, 20, 300) &&
+             (!('note' in data) || data.note == null || (data.note is string && data.note.size() <= 200)) &&
+             isValidTimestampMs(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserDoc(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserDoc(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      match /days/{dateId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidDayDoc(request.resource.data, dateId);
+        allow update: if isOwner(userId) &&
+                         areImmutableFieldsUnchanged(['date']) &&
+                         isValidDayDoc(request.resource.data, dateId);
+        allow delete: if isOwner(userId);
+      }
+
+      match /weights/{dateId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidWeightDoc(request.resource.data, dateId);
+        allow update: if isOwner(userId) &&
+                         areImmutableFieldsUnchanged(['date']) &&
+                         isValidWeightDoc(request.resource.data, dateId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

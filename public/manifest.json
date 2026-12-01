@@ -1,0 +1,16 @@
+{
+  "name": "Calora — Dinh dưỡng & Calo Thông minh",
+  "short_name": "Calora",
+  "description": "Ứng dụng quản lý calo, macro, cân nặng và trợ lý dinh dưỡng AI theo phong cách Apple Liquid Glass",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F7FB",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
