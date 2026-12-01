@@ -36,9 +36,9 @@ import {
   calculateStreak,
   calculateTDEE,
   formatShortDate,
+  getCalendarRange,
   getGentleInsight,
   getGreeting,
-  getLastNDays,
   getTodayStr,
 } from './utils/nutrition';
 import { DEFAULT_PROFILE, storage } from './utils/storage';
@@ -187,8 +187,20 @@ export function App() {
   };
 
   const allFoods = useMemo(() => [...customFoods, ...GLOBAL_FOODS], [customFoods]);
-  const calendarDays = useMemo(() => getLastNDays(7), []);
+  const calendarDays = useMemo(() => getCalendarRange(30, 3), []);
+  const calendarStripRef = useRef<HTMLDivElement>(null);
   const loggedDateSet = useMemo(() => new Set(foodLogs.map((l) => l.date)), [foodLogs]);
+
+  // Center the selected day inside the horizontal calendar strip (without touching window scroll)
+  useEffect(() => {
+    if (activeTab !== 'home') return;
+    const container = calendarStripRef.current;
+    if (!container) return;
+    const activeBtn = container.querySelector<HTMLButtonElement>(`[data-date="${selectedDate}"]`);
+    if (!activeBtn) return;
+    const targetLeft = activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.clientWidth / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [selectedDate, activeTab]);
 
   const formulaTdee = useMemo(() => calculateTDEE(profile), [profile]);
   const adaptive = useMemo(() => calculateAdaptiveTDEE(foodLogs, weightLogs, formulaTdee), [foodLogs, weightLogs, formulaTdee]);
@@ -513,39 +525,61 @@ export function App() {
             </div>
           </header>
 
-          {/* 7-Day Calendar Strip (Only on Home tab for clean density) */}
+          {/* Scrollable Calendar Strip centered on Today */}
           {activeTab === 'home' && (
-            <div className="liquid-glass-subtle mb-4 grid grid-cols-7 gap-1 rounded-[22px] p-1.5">
-              {calendarDays.map((d) => {
-                const selected = d.date === selectedDate;
-                const hasLog = loggedDateSet.has(d.date);
-                return (
-                  <button
-                    key={d.date}
-                    onClick={() => setSelectedDate(d.date)}
-                    className={`relative flex flex-col items-center rounded-2xl py-2 transition ${
-                      selected ? 'text-white' : 'text-slate-600 hover:bg-white/60'
-                    }`}
-                  >
-                    {selected && (
-                      <motion.div
-                        layoutId="calendarDayPill"
-                        transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                        className="absolute inset-0 rounded-2xl bg-slate-900 shadow-sm"
-                      />
-                    )}
-                    <span className={`relative z-10 text-[10px] font-semibold ${selected ? 'text-slate-300' : 'text-slate-400'}`}>
-                      {d.dayLabel}
-                    </span>
-                    <span className="tabular-nums relative z-10 text-xs font-extrabold">{d.dayNum}</span>
-                    <span
-                      className={`relative z-10 mt-0.5 h-1 w-1 rounded-full ${
-                        hasLog ? (selected ? 'bg-teal-400' : 'bg-teal-500') : 'bg-transparent'
+            <div className="mb-4 flex items-center gap-2">
+              <div
+                ref={calendarStripRef}
+                className="liquid-glass-subtle no-scrollbar flex flex-1 snap-x snap-mandatory gap-1 overflow-x-auto rounded-[22px] p-1.5"
+              >
+                {calendarDays.map((d) => {
+                  const selected = d.date === selectedDate;
+                  const hasLog = loggedDateSet.has(d.date);
+                  return (
+                    <button
+                      key={d.date}
+                      data-date={d.date}
+                      onClick={() => setSelectedDate(d.date)}
+                      className={`relative flex w-[calc((100%-24px)/7)] min-w-[48px] shrink-0 snap-center flex-col items-center rounded-2xl py-2 transition ${
+                        selected ? 'text-white' : 'text-slate-600 hover:bg-white/60'
                       }`}
-                    />
-                  </button>
-                );
-              })}
+                    >
+                      {selected && (
+                        <motion.div
+                          layoutId="calendarDayPill"
+                          transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                          className="absolute inset-0 rounded-2xl bg-slate-900 shadow-sm"
+                        />
+                      )}
+                      <span
+                        className={`relative z-10 text-[10px] font-semibold ${
+                          selected ? 'text-slate-300' : d.isToday ? 'text-teal-600' : 'text-slate-400'
+                        }`}
+                      >
+                        {d.isToday ? 'Nay' : d.dayLabel}
+                      </span>
+                      <span className="tabular-nums relative z-10 text-xs font-extrabold">{d.dayNum}</span>
+                      <span
+                        className={`relative z-10 mt-0.5 h-1 w-1 rounded-full ${
+                          hasLog ? (selected ? 'bg-teal-400' : 'bg-teal-500') : 'bg-transparent'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedDate !== getTodayStr() && (
+                <motion.button
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  whileTap={{ scale: 0.94 }}
+                  onClick={() => setSelectedDate(getTodayStr())}
+                  className="liquid-glass shrink-0 rounded-2xl px-3 py-3 text-[11px] font-bold text-teal-700"
+                >
+                  Hôm nay
+                </motion.button>
+              )}
             </div>
           )}
 

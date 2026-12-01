@@ -43,6 +43,24 @@ export function getTodayStr(): string {
   return toDateStr(new Date());
 }
 
+export function getCalendarRange(pastDays = 30, futureDays = 3): { date: string; dayLabel: string; dayNum: number; monthNum: number; isToday: boolean }[] {
+  const days: { date: string; dayLabel: string; dayNum: number; monthNum: number; isToday: boolean }[] = [];
+  const weekdayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const today = new Date();
+  for (let i = -pastDays; i <= futureDays; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    days.push({
+      date: toDateStr(d),
+      dayLabel: weekdayLabels[d.getDay()],
+      dayNum: d.getDate(),
+      monthNum: d.getMonth() + 1,
+      isToday: i === 0,
+    });
+  }
+  return days;
+}
+
 export function getLastNDays(n: number): { date: string; dayLabel: string; dayNum: number; isToday: boolean }[] {
   const days: { date: string; dayLabel: string; dayNum: number; isToday: boolean }[] = [];
   const weekdayLabels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
