@@ -875,6 +875,9 @@ export function App() {
                   }}
                   targets={targets}
                   onQuickAddMeal={(entry) => handleAddFoodEntries([entry])}
+                  onNavigateTab={(t) => setActiveTab(t)}
+                  onOpenLogger={() => openAddModal()}
+                  onAddWater={handleAddWater}
                 />
               </motion.div>
             )}

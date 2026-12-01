@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Loader2, Plus, Send, Sparkles, Trash2, Utensils } from 'lucide-react';
+import { BarChart3, Droplets, Home, Loader2, Plus, Send, Settings, Sparkles, Trash2, Utensils } from 'lucide-react';
 import {
   ApiSettings,
   ChatMessage,
@@ -29,6 +29,9 @@ interface CoachViewProps {
   };
   targets: MacroTargets;
   onQuickAddMeal: (entry: Omit<FoodLogEntry, 'id' | 'createdAt'>) => void;
+  onNavigateTab: (tab: 'home' | 'analytics' | 'profile') => void;
+  onOpenLogger: () => void;
+  onAddWater: (deltaMl: number) => void;
 }
 
 export const CoachView: React.FC<CoachViewProps> = ({
@@ -40,6 +43,9 @@ export const CoachView: React.FC<CoachViewProps> = ({
   dailyStats,
   targets,
   onQuickAddMeal,
+  onNavigateTab,
+  onOpenLogger,
+  onAddWater,
 }) => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -230,57 +236,112 @@ export const CoachView: React.FC<CoachViewProps> = ({
           </div>
         )}
 
-        {messages.map((m) => (
-          <motion.div
-            key={m.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
-          >
-            <div
-              className={`max-w-[88%] whitespace-pre-wrap rounded-[22px] px-4 py-3 text-sm leading-relaxed sm:max-w-[78%] ${
-                m.role === 'user'
-                  ? 'rounded-br-md bg-slate-900 text-white shadow-sm'
-                  : 'rounded-bl-md bg-white/85 text-slate-800 shadow-xs'
-              }`}
+        {messages.map((m) => {
+          const isUser = m.role === 'user';
+          const links = isUser ? [] : extractActionLinks(m.content);
+          return (
+            <motion.div
+              key={m.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
             >
-              {m.content}
-            </div>
-
-            {m.suggestedItems && m.suggestedItems.length > 0 && (
-              <div className="mt-2 grid w-full max-w-[92%] gap-2 sm:max-w-[82%]">
-                {m.suggestedItems.map((item, idx) => {
-                  const key = `${m.id}-${idx}`;
-                  const isAdded = addedKey === key;
-                  return (
-                    <div
-                      key={key}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-white bg-white/85 px-3.5 py-2.5 shadow-xs"
-                    >
-                      <div>
-                        <p className="text-xs font-bold text-slate-900">{item.name}</p>
-                        <p className="tabular-nums text-[11px] text-slate-500">
-                          {item.servingLabel} · <b className="text-teal-700">{item.calories} kcal</b> · Đ {item.protein}g · C{' '}
-                          {item.carbs}g · B {item.fat}g
-                        </p>
-                      </div>
-                      <motion.button
-                        whileTap={{ scale: 0.92 }}
-                        onClick={() => handleAddSuggested(item, key)}
-                        className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
-                          isAdded ? 'bg-teal-100 text-teal-800' : 'bg-slate-900 text-white'
-                        }`}
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                        {isAdded ? 'Đã thêm' : 'Thêm'}
-                      </motion.button>
-                    </div>
-                  );
-                })}
+              <div
+                className={`max-w-[90%] rounded-[22px] px-4 py-3 text-[13.5px] leading-relaxed sm:max-w-[80%] ${
+                  isUser
+                    ? 'whitespace-pre-wrap rounded-br-md bg-slate-900 text-white shadow-sm'
+                    : 'rounded-bl-md bg-white/88 text-slate-800 shadow-xs'
+                }`}
+              >
+                {isUser ? m.content : <FormattedCoachMessage text={m.content} />}
               </div>
-            )}
-          </motion.div>
-        ))}
+
+              {/* Contextual App Deep Links */}
+              {links.length > 0 && (
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {links.includes('LOGGER') && (
+                    <button
+                      onClick={onOpenLogger}
+                      className="flex items-center gap-1 rounded-full bg-teal-600 px-3 py-1 text-[11px] font-bold text-white shadow-xs transition hover:bg-teal-700"
+                    >
+                      <Plus className="h-3 w-3" />
+                      Mở thêm món
+                    </button>
+                  )}
+                  {links.includes('WATER') && (
+                    <button
+                      onClick={() => onAddWater(200)}
+                      className="flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-[11px] font-bold text-sky-700 ring-1 ring-sky-200 transition hover:bg-sky-100"
+                    >
+                      <Droplets className="h-3 w-3" />
+                      +200ml nước ngay
+                    </button>
+                  )}
+                  {links.includes('ANALYTICS') && (
+                    <button
+                      onClick={() => onNavigateTab('analytics')}
+                      className="flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-700 shadow-xs transition hover:bg-white"
+                    >
+                      <BarChart3 className="h-3 w-3 text-indigo-600" />
+                      Xem phân tích
+                    </button>
+                  )}
+                  {links.includes('PROFILE') && (
+                    <button
+                      onClick={() => onNavigateTab('profile')}
+                      className="flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-700 shadow-xs transition hover:bg-white"
+                    >
+                      <Settings className="h-3 w-3 text-slate-600" />
+                      Chỉnh mục tiêu
+                    </button>
+                  )}
+                  {links.includes('HOME') && (
+                    <button
+                      onClick={() => onNavigateTab('home')}
+                      className="flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-slate-700 shadow-xs transition hover:bg-white"
+                    >
+                      <Home className="h-3 w-3 text-teal-600" />
+                      Về tổng quan
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {m.suggestedItems && m.suggestedItems.length > 0 && (
+                <div className="mt-2 grid w-full max-w-[92%] gap-2 sm:max-w-[82%]">
+                  {m.suggestedItems.map((item, idx) => {
+                    const key = `${m.id}-${idx}`;
+                    const isAdded = addedKey === key;
+                    return (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between gap-3 rounded-2xl border border-white bg-white/85 px-3.5 py-2.5 shadow-xs"
+                      >
+                        <div>
+                          <p className="text-xs font-bold text-slate-900">{item.name}</p>
+                          <p className="tabular-nums text-[11px] text-slate-500">
+                            {item.servingLabel} · <b className="text-teal-700">{item.calories} kcal</b> · Đ {item.protein}g · C{' '}
+                            {item.carbs}g · B {item.fat}g
+                          </p>
+                        </div>
+                        <motion.button
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() => handleAddSuggested(item, key)}
+                          className={`flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                            isAdded ? 'bg-teal-100 text-teal-800' : 'bg-slate-900 text-white'
+                          }`}
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          {isAdded ? 'Đã thêm' : 'Thêm'}
+                        </motion.button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </motion.div>
+          );
+        })}
 
         {loading && (
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
@@ -316,6 +377,103 @@ export const CoachView: React.FC<CoachViewProps> = ({
           </motion.button>
         </form>
       </div>
+    </div>
+  );
+};
+
+type ActionLinkType = 'LOGGER' | 'WATER' | 'ANALYTICS' | 'PROFILE' | 'HOME';
+
+function extractActionLinks(text: string): ActionLinkType[] {
+  const found = new Set<ActionLinkType>();
+  const matches = text.match(/\[LINK:(LOGGER|WATER|ANALYTICS|PROFILE|HOME)\]/g);
+  if (matches) {
+    for (const m of matches) {
+      const code = m.replace('[LINK:', '').replace(']', '') as ActionLinkType;
+      found.add(code);
+    }
+  }
+  return Array.from(found);
+}
+
+function renderInlineBold(line: string): React.ReactNode {
+  const parts = line.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={i} className="font-bold text-slate-900">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
+const FormattedCoachMessage: React.FC<{ text: string }> = ({ text }) => {
+  const cleaned = text
+    .replace(/\[LINK:(LOGGER|WATER|ANALYTICS|PROFILE|HOME)\]/g, '')
+    .trim();
+
+  const lines = cleaned.split('\n');
+
+  return (
+    <div className="space-y-1.5">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line || /^[-*_]{3,}$/.test(line)) return null;
+
+        // Skip markdown table separator rows like |---|---|
+        if (/^\|[\s:-]+\|$/.test(line) || /^\|(\s*-+\s*\|)+$/.test(line)) return null;
+
+        // Clean table rows into compact pill-like rows if any model still outputs a table
+        if (line.startsWith('|') && line.endsWith('|')) {
+          const cells = line
+            .slice(1, -1)
+            .split('|')
+            .map((c) => c.trim())
+            .filter(Boolean);
+          if (cells.length === 0) return null;
+          return (
+            <div key={idx} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50/90 px-3 py-1.5 text-xs">
+              <span className="font-semibold text-slate-800">{renderInlineBold(cells[0])}</span>
+              <span className="tabular-nums text-slate-500">{renderInlineBold(cells.slice(1).join(' · '))}</span>
+            </div>
+          );
+        }
+
+        // Headings (###, ####)
+        if (/^#{1,4}\s+/.test(line)) {
+          const title = line.replace(/^#{1,4}\s+/, '');
+          return (
+            <p key={idx} className="pt-1.5 text-[13.5px] font-extrabold text-teal-800 first:pt-0">
+              {renderInlineBold(title)}
+            </p>
+          );
+        }
+
+        // Blockquotes (>)
+        if (line.startsWith('>')) {
+          const body = line.replace(/^>\s*/, '');
+          return (
+            <div key={idx} className="border-l-2 border-teal-400 pl-2.5 text-xs text-slate-600">
+              {renderInlineBold(body)}
+            </div>
+          );
+        }
+
+        // Bullet points (-, *, •)
+        if (/^[-*•]\s+/.test(line)) {
+          const content = line.replace(/^[-*•]\s+/, '');
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-0.5">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
+              <span className="flex-1">{renderInlineBold(content)}</span>
+            </div>
+          );
+        }
+
+        return <p key={idx}>{renderInlineBold(line)}</p>;
+      })}
     </div>
   );
 };
