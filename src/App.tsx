@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { User as FirebaseUser } from 'firebase/auth';
 import {
@@ -189,20 +189,27 @@ export function App() {
   const allFoods = useMemo(() => [...customFoods, ...GLOBAL_FOODS], [customFoods]);
   const calendarDays = useMemo(() => getCalendarRange(30, 3), []);
   const calendarStripRef = useRef<HTMLDivElement>(null);
+  const calendarInitializedRef = useRef(false);
   const loggedDateSet = useMemo(() => new Set(foodLogs.map((l) => l.date)), [foodLogs]);
 
-  // Center the selected day inside the horizontal calendar strip (without touching window scroll)
-  useEffect(() => {
-    if (activeTab !== 'home' || authLoading || (!authUser && !guestMode) || !profile.onboarded) return;
-    const raf = requestAnimationFrame(() => {
-      const container = calendarStripRef.current;
-      if (!container) return;
-      const activeBtn = container.querySelector<HTMLButtonElement>(`[data-date="${selectedDate}"]`);
-      if (!activeBtn) return;
-      const targetLeft = activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.clientWidth / 2;
-      container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-    });
-    return () => cancelAnimationFrame(raf);
+  // Position calendar strip instantly on Today when mounted; smooth-scroll only on user day changes
+  useLayoutEffect(() => {
+    if (activeTab !== 'home' || authLoading || (!authUser && !guestMode) || !profile.onboarded) {
+      calendarInitializedRef.current = false;
+      return;
+    }
+    const container = calendarStripRef.current;
+    if (!container) return;
+    const activeBtn = container.querySelector<HTMLButtonElement>(`[data-date="${selectedDate}"]`);
+    if (!activeBtn) return;
+    const targetLeft = Math.max(0, activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.clientWidth / 2);
+
+    if (!calendarInitializedRef.current) {
+      container.scrollLeft = targetLeft;
+      calendarInitializedRef.current = true;
+    } else {
+      container.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
   }, [selectedDate, activeTab, authLoading, authUser, guestMode, profile.onboarded]);
 
   const formulaTdee = useMemo(() => calculateTDEE(profile), [profile]);
