@@ -504,8 +504,15 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
                       </p>
                     )}
 
-                    {/* Category Pills */}
-                    <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    {/* Category Pills (wrap neatly on desktop, swipeable + wheel-scrollable on mobile) */}
+                    <div
+                      onWheel={(e) => {
+                        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                          e.currentTarget.scrollLeft += e.deltaY;
+                        }
+                      }}
+                      className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible"
+                    >
                       {CATEGORIES.map((cat) => (
                         <button
                           key={cat}
