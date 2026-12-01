@@ -407,7 +407,7 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
       <AmbientBackground />
       {/* Subtle iOS Status Bar Scrim so scrolled content never clashes with clock/notch */}
       <div className="top-safe-scrim pointer-events-none fixed inset-x-0 top-0 z-40 bg-[#F4F7FB]/80 backdrop-blur-md lg:hidden" />
@@ -484,7 +484,7 @@ export function App() {
         </aside>
 
         {/* === MAIN CONTENT === */}
-        <main className="pt-safe w-full flex-1 px-4 pb-32 sm:px-6 lg:py-6 lg:pr-6 lg:pl-2">
+        <main className="pt-safe min-w-0 flex-1 px-4 pb-32 sm:px-6 lg:py-6 lg:pr-6 lg:pl-2">
           {/* Top Header */}
           <header className="mb-4 flex items-center justify-between gap-3">
             <div>
@@ -527,10 +527,10 @@ export function App() {
 
           {/* Scrollable Calendar Strip centered on Today */}
           {activeTab === 'home' && (
-            <div className="mb-4 flex items-center gap-2">
+            <div className="mb-4 flex min-w-0 items-center gap-2">
               <div
                 ref={calendarStripRef}
-                className="liquid-glass-subtle no-scrollbar flex flex-1 snap-x snap-mandatory gap-1 overflow-x-auto rounded-[22px] p-1.5"
+                className="liquid-glass-subtle no-scrollbar flex min-w-0 flex-1 snap-x snap-mandatory gap-1 overflow-x-auto rounded-[22px] p-1.5"
               >
                 {calendarDays.map((d) => {
                   const selected = d.date === selectedDate;
