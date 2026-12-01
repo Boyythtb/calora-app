@@ -365,7 +365,7 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 240, damping: 26 }}
-            className="liquid-glass relative z-10 flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-t-[32px] sm:rounded-[32px]"
+            className="liquid-glass relative z-10 flex h-[86dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[32px] sm:h-[680px] sm:max-h-[88vh] sm:rounded-[32px]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-200/60 px-5 py-4">
@@ -463,15 +463,15 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
                   </div>
 
                   {/* Category Pills */}
-                  <div className="flex gap-1.5 overflow-x-auto pb-1">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                     {CATEGORIES.map((cat) => (
                       <button
                         key={cat}
                         onClick={() => setCategory(cat)}
-                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                        className={`flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition ${
                           category === cat
                             ? 'bg-teal-600 text-white shadow-xs'
-                            : 'bg-white/70 text-slate-600 hover:bg-white'
+                            : 'bg-white/75 text-slate-600 hover:bg-white'
                         }`}
                       >
                         {cat}
