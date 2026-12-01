@@ -252,64 +252,103 @@ Dữ liệu hôm nay của ${profile.name}:
   }
 }
 
-export async function searchOnlineFoods(query: string): Promise<FoodItem[]> {
+export async function searchOnlineFoods(query: string, settings?: ApiSettings): Promise<FoodItem[]> {
   const clean = query.trim();
   if (!clean) return [];
   const isBarcode = /^\d{8,14}$/.test(clean);
 
-  if (isBarcode) {
-    const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(clean)}.json`);
-    if (!res.ok) return [];
-    const data = await res.json();
-    if (data.status !== 1 || !data.product) return [];
-    const p = data.product;
-    const n = p.nutriments || {};
-    const kcal = Math.round(Number(n['energy-kcal_100g'] || (n['energy_100g'] ? n['energy_100g'] / 4.184 : 0)) || 0);
-    return [
-      {
-        id: `off-${clean}`,
-        name: p.product_name_vi || p.product_name || `Sản phẩm ${clean}`,
-        category: 'Ăn vặt & Bánh',
-        servingLabel: p.serving_size || '100g',
-        servingGrams: 100,
-        calories: kcal,
-        protein: Math.round((Number(n.proteins_100g) || 0) * 10) / 10,
-        carbs: Math.round((Number(n.carbohydrates_100g) || 0) * 10) / 10,
-        fat: Math.round((Number(n.fat_100g) || 0) * 10) / 10,
-        fiber: Math.round((Number(n.fiber_100g) || 0) * 10) / 10,
-        sugar: Math.round((Number(n.sugars_100g) || 0) * 10) / 10,
-        sodium: Math.round((Number(n.sodium_100g) || 0) * 1000),
-      },
-    ];
+  const fetchWithTimeout = async (url: string, ms = 4500) => {
+    const ctrl = new AbortController();
+    const id = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { signal: ctrl.signal });
+    } finally {
+      clearTimeout(id);
+    }
+  };
+
+  try {
+    if (isBarcode) {
+      const res = await fetchWithTimeout(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(clean)}.json`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.status === 1 && data.product) {
+          const p = data.product;
+          const n = p.nutriments || {};
+          const kcal = Math.round(Number(n['energy-kcal_100g'] || (n['energy_100g'] ? n['energy_100g'] / 4.184 : 0)) || 0);
+          return [
+            {
+              id: `off-${clean}`,
+              name: p.product_name_vi || p.product_name || `Sản phẩm ${clean}`,
+              category: 'Ăn vặt & Bánh',
+              servingLabel: p.serving_size || '100g',
+              servingGrams: 100,
+              calories: kcal,
+              protein: Math.round((Number(n.proteins_100g) || 0) * 10) / 10,
+              carbs: Math.round((Number(n.carbohydrates_100g) || 0) * 10) / 10,
+              fat: Math.round((Number(n.fat_100g) || 0) * 10) / 10,
+              fiber: Math.round((Number(n.fiber_100g) || 0) * 10) / 10,
+              sugar: Math.round((Number(n.sugars_100g) || 0) * 10) / 10,
+              sodium: Math.round((Number(n.sodium_100g) || 0) * 1000),
+            },
+          ];
+        }
+      }
+    } else {
+      const res = await fetchWithTimeout(
+        `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(clean)}&search_simple=1&action=process&json=1&page_size=6`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const products = Array.isArray(data.products) ? data.products : [];
+        const mapped = products
+          .filter((p: Record<string, unknown>) => p.product_name || p.product_name_vi)
+          .slice(0, 5)
+          .map((p: Record<string, unknown>, i: number) => {
+            const n = (p.nutriments || {}) as Record<string, unknown>;
+            const kcal = Math.round(Number(n['energy-kcal_100g'] || (n['energy_100g'] ? Number(n['energy_100g']) / 4.184 : 0)) || 0);
+            return {
+              id: `off-${p.code || i}`,
+              name: String(p.product_name_vi || p.product_name),
+              category: 'Ăn vặt & Bánh' as const,
+              servingLabel: String(p.serving_size || '100g'),
+              servingGrams: 100,
+              calories: kcal,
+              protein: Math.round((Number(n.proteins_100g) || 0) * 10) / 10,
+              carbs: Math.round((Number(n.carbohydrates_100g) || 0) * 10) / 10,
+              fat: Math.round((Number(n.fat_100g) || 0) * 10) / 10,
+              fiber: Math.round((Number(n.fiber_100g) || 0) * 10) / 10,
+              sugar: Math.round((Number(n.sugars_100g) || 0) * 10) / 10,
+              sodium: Math.round((Number(n.sodium_100g) || 0) * 1000),
+            };
+          });
+        if (mapped.length > 0) return mapped;
+      }
+    }
+  } catch {
+    // OpenFoodFacts timeout or CORS fallback below
   }
 
-  const res = await fetch(
-    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(clean)}&search_simple=1&action=process&json=1&page_size=8`
-  );
-  if (!res.ok) return [];
-  const data = await res.json();
-  const products = Array.isArray(data.products) ? data.products : [];
-  return products
-    .filter((p: Record<string, unknown>) => p.product_name || p.product_name_vi)
-    .slice(0, 6)
-    .map((p: Record<string, unknown>, i: number) => {
-      const n = (p.nutriments || {}) as Record<string, unknown>;
-      const kcal = Math.round(Number(n['energy-kcal_100g'] || (n['energy_100g'] ? Number(n['energy_100g']) / 4.184 : 0)) || 0);
-      return {
-        id: `off-${p.code || i}`,
-        name: String(p.product_name_vi || p.product_name),
-        category: 'Ăn vặt & Bánh' as const,
-        servingLabel: String(p.serving_size || '100g'),
-        servingGrams: 100,
-        calories: kcal,
-        protein: Math.round((Number(n.proteins_100g) || 0) * 10) / 10,
-        carbs: Math.round((Number(n.carbohydrates_100g) || 0) * 10) / 10,
-        fat: Math.round((Number(n.fat_100g) || 0) * 10) / 10,
-        fiber: Math.round((Number(n.fiber_100g) || 0) * 10) / 10,
-        sugar: Math.round((Number(n.sugars_100g) || 0) * 10) / 10,
-        sodium: Math.round((Number(n.sodium_100g) || 0) * 1000),
-      };
-    });
+  // Fallback to AI text lookup if OpenFoodFacts returns nothing
+  if (settings && !isBarcode) {
+    const aiItems = await analyzeFoodText(clean, settings);
+    return aiItems.map((it, idx) => ({
+      id: `ai-lookup-${Date.now()}-${idx}`,
+      name: it.name,
+      category: 'Món của tôi',
+      servingLabel: it.servingLabel,
+      servingGrams: it.grams,
+      calories: it.calories,
+      protein: it.protein,
+      carbs: it.carbs,
+      fat: it.fat,
+      fiber: it.fiber || 0,
+      sugar: it.sugar || 0,
+      sodium: it.sodium || 0,
+    }));
+  }
+
+  return [];
 }
 
 export async function testAdminConnections(settings: ApiSettings): Promise<{

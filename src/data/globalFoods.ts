@@ -154,6 +154,20 @@ export const GLOBAL_FOODS: FoodItem[] = [
   { id: 'veg-viet-quat', name: 'Việt quất (Blueberry)', category: 'Rau & Trái cây', servingLabel: '100g', servingGrams: 100, calories: 57, protein: 0.7, carbs: 14.5, fat: 0.3, fiber: 2.4, sugar: 10.0, sodium: 1 },
   { id: 'veg-sau-rieng', name: 'Sầu riêng', category: 'Rau & Trái cây', servingLabel: '1 múi vừa (100g)', servingGrams: 100, calories: 147, protein: 1.5, carbs: 27.0, fat: 5.3, fiber: 3.8, sugar: 18.0, sodium: 2 },
   { id: 'veg-mit', name: 'Mít chín', category: 'Rau & Trái cây', servingLabel: '5 múi (100g)', servingGrams: 100, calories: 95, protein: 1.7, carbs: 23.2, fat: 0.6, fiber: 1.5, sugar: 19.0, sodium: 2 },
+  { id: 'veg-ca-rot', name: 'Cà rốt luộc / tươi', category: 'Rau & Trái cây', servingLabel: '1 củ vừa (100g)', servingGrams: 100, calories: 41, protein: 0.9, carbs: 9.6, fat: 0.2, fiber: 2.8, sugar: 4.7, sodium: 69 },
+  { id: 'veg-khoai-tay', name: 'Khoai tây luộc', category: 'Rau & Trái cây', servingLabel: '1 củ vừa (150g)', servingGrams: 150, calories: 130, protein: 3.0, carbs: 30.0, fat: 0.2, fiber: 2.7, sugar: 1.3, sodium: 8 },
+  { id: 'veg-cai-bo-xoi', name: 'Cải bó xôi (rau chân vịt) luộc', category: 'Rau & Trái cây', servingLabel: '150g', servingGrams: 150, calories: 35, protein: 4.5, carbs: 5.5, fat: 0.4, fiber: 3.6, sugar: 0.6, sodium: 105 },
+  { id: 'veg-nam-dui-ga', name: 'Nấm đùi gà / nấm kim châm áp chảo', category: 'Rau & Trái cây', servingLabel: '150g', servingGrams: 150, calories: 68, protein: 4.2, carbs: 10.5, fat: 1.5, fiber: 3.5, sugar: 2.0, sodium: 140 },
+  { id: 'veg-bi-xanh', name: 'Bí xanh / Bầu luộc', category: 'Rau & Trái cây', servingLabel: '1 đĩa (200g)', servingGrams: 200, calories: 28, protein: 1.2, carbs: 6.0, fat: 0.2, fiber: 2.0, sugar: 3.2, sodium: 6 },
+  { id: 'veg-dau-co-ve', name: 'Đậu cô ve luộc', category: 'Rau & Trái cây', servingLabel: '150g', servingGrams: 150, calories: 47, protein: 2.7, carbs: 10.5, fat: 0.3, fiber: 4.1, sugar: 4.8, sodium: 9 },
+  { id: 'veg-mang-tay', name: 'Măng tây áp chảo', category: 'Rau & Trái cây', servingLabel: '120g', servingGrams: 120, calories: 38, protein: 2.7, carbs: 4.8, fat: 1.4, fiber: 2.5, sugar: 2.2, sodium: 18 },
+  { id: 'veg-dua-thom', name: 'Dứa (thơm) gọt sẵn', category: 'Rau & Trái cây', servingLabel: '150g', servingGrams: 150, calories: 75, protein: 0.8, carbs: 19.6, fat: 0.2, fiber: 2.1, sugar: 14.8, sodium: 2 },
+  { id: 'veg-du-du', name: 'Đu đủ chín', category: 'Rau & Trái cây', servingLabel: '200g', servingGrams: 200, calories: 86, protein: 0.9, carbs: 21.6, fat: 0.5, fiber: 3.4, sugar: 15.6, sodium: 16 },
+  { id: 'veg-le', name: 'Lê đường / Lê Hàn Quốc', category: 'Rau & Trái cây', servingLabel: '1 quả vừa (200g)', servingGrams: 200, calories: 114, protein: 0.7, carbs: 30.0, fat: 0.3, fiber: 6.2, sugar: 19.6, sodium: 2 },
+  { id: 'veg-man', name: 'Mận Hà Nội / Mận hậu', category: 'Rau & Trái cây', servingLabel: '5 quả (150g)', servingGrams: 150, calories: 69, protein: 1.0, carbs: 17.0, fat: 0.4, fiber: 2.1, sugar: 14.8, sodium: 0 },
+  { id: 'veg-nhan-vai', name: 'Nhãn / Vải thiều tươi', category: 'Rau & Trái cây', servingLabel: '10 quả (120g)', servingGrams: 120, calories: 78, protein: 1.2, carbs: 19.5, fat: 0.2, fiber: 1.5, sugar: 18.0, sodium: 1 },
+  { id: 'veg-luu', name: 'Hạt lựu đỏ', category: 'Rau & Trái cây', servingLabel: '100g', servingGrams: 100, calories: 83, protein: 1.7, carbs: 18.7, fat: 1.2, fiber: 4.0, sugar: 13.7, sodium: 3 },
+  { id: 'veg-chuoi-su-luoc', name: 'Chuối sứ (chuối tây) luộc', category: 'Rau & Trái cây', servingLabel: '1 quả (100g)', servingGrams: 100, calories: 92, protein: 1.1, carbs: 23.5, fat: 0.3, fiber: 2.6, sugar: 12.0, sodium: 1 },
 
   // ==========================================
   // 6. ĐỒ UỐNG & TRÀ SỮA (20 món)
@@ -178,6 +192,16 @@ export const GLOBAL_FOODS: FoodItem[] = [
   { id: 'drk-nuoc-mia', name: 'Nước mía tắc', category: 'Đồ uống', servingLabel: '1 ly (400ml)', servingGrams: 400, calories: 180, protein: 0.4, carbs: 45.0, fat: 0.0, fiber: 0.0, sugar: 42.0, sodium: 12 },
   { id: 'drk-coca', name: 'Coca-Cola / Nước ngọt có gas', category: 'Đồ uống', servingLabel: '1 lon (320ml)', servingGrams: 320, calories: 135, protein: 0.0, carbs: 34.0, fat: 0.0, fiber: 0, sugar: 34.0, sodium: 35 },
   { id: 'drk-coca-zero', name: 'Coca-Cola Zero / Pepsi Không Calo', category: 'Đồ uống', servingLabel: '1 lon (320ml)', servingGrams: 320, calories: 0, protein: 0.0, carbs: 0.0, fat: 0.0, fiber: 0, sugar: 0.0, sodium: 38 },
+  { id: 'drk-tra-xanh-kd', name: 'Trà xanh / Trà Ô Long không đường', category: 'Đồ uống', servingLabel: '1 chai (450ml)', servingGrams: 450, calories: 0, protein: 0.0, carbs: 0.0, fat: 0.0, fiber: 0, sugar: 0.0, sodium: 15 },
+  { id: 'drk-nuoc-ep-dua-hau', name: 'Nước ép dưa hấu (không đường)', category: 'Đồ uống', servingLabel: '1 ly (300ml)', servingGrams: 300, calories: 90, protein: 1.8, carbs: 22.0, fat: 0.4, fiber: 0.5, sugar: 18.5, sodium: 3 },
+  { id: 'drk-nuoc-ep-ca-rot', name: 'Nước ép cà rốt / cần tây', category: 'Đồ uống', servingLabel: '1 ly (250ml)', servingGrams: 250, calories: 82, protein: 2.0, carbs: 19.0, fat: 0.3, fiber: 1.5, sugar: 10.0, sodium: 85 },
+  { id: 'drk-sinh-to-xoai', name: 'Sinh tố xoài sữa chua', category: 'Đồ uống', servingLabel: '1 ly (350ml)', servingGrams: 350, calories: 235, protein: 5.5, carbs: 46.0, fat: 3.5, fiber: 2.5, sugar: 36.0, sodium: 55 },
+  { id: 'drk-yakult', name: 'Sữa chua uống Yakult', category: 'Đồ uống', servingLabel: '1 chai (65ml)', servingGrams: 65, calories: 50, protein: 0.8, carbs: 11.5, fat: 0.1, fiber: 0, sugar: 10.5, sodium: 15 },
+  { id: 'drk-milo', name: 'Sữa lúa mạch Milo hộp', category: 'Đồ uống', servingLabel: '1 hộp (180ml)', servingGrams: 180, calories: 140, protein: 4.2, carbs: 22.0, fat: 3.8, fiber: 0.8, sugar: 14.5, sodium: 90 },
+  { id: 'drk-cacao-nong', name: 'Ca cao sữa nóng ít đường', category: 'Đồ uống', servingLabel: '1 ly (250ml)', servingGrams: 250, calories: 155, protein: 5.5, carbs: 21.0, fat: 5.2, fiber: 1.8, sugar: 15.0, sodium: 70 },
+  { id: 'drk-redbull', name: 'Nước tăng lực Red Bull', category: 'Đồ uống', servingLabel: '1 lon (250ml)', servingGrams: 250, calories: 112, protein: 0.0, carbs: 27.0, fat: 0.0, fiber: 0, sugar: 26.0, sodium: 100 },
+  { id: 'drk-bia', name: 'Bia lon (Tiger / Heineken / 333)', category: 'Đồ uống', servingLabel: '1 lon (330ml)', servingGrams: 330, calories: 142, protein: 1.5, carbs: 11.0, fat: 0.0, fiber: 0, sugar: 0.5, sodium: 14 },
+  { id: 'drk-vang-do', name: 'Rượu vang đỏ / trắng', category: 'Đồ uống', servingLabel: '1 ly (150ml)', servingGrams: 150, calories: 125, protein: 0.1, carbs: 3.8, fat: 0.0, fiber: 0, sugar: 0.9, sodium: 6 },
 
   // ==========================================
   // 7. ĂN VẶT & BÁNH (20 món)
@@ -202,6 +226,20 @@ export const GLOBAL_FOODS: FoodItem[] = [
   { id: 'snk-hat-dieu', name: 'Hạt điều rang không muối', category: 'Ăn vặt & Bánh', servingLabel: '28g (1 nắm nhỏ)', servingGrams: 28, calories: 157, protein: 5.1, carbs: 8.5, fat: 12.4, fiber: 0.9, sugar: 1.7, sodium: 3 },
   { id: 'snk-oc-cho', name: 'Hạt óc chó (Walnuts)', category: 'Ăn vặt & Bánh', servingLabel: '28g (7 nhân)', servingGrams: 28, calories: 185, protein: 4.3, carbs: 3.9, fat: 18.5, fiber: 1.9, sugar: 0.7, sodium: 1 },
   { id: 'snk-dark-choco', name: 'Sô-cô-la đen 70%', category: 'Ăn vặt & Bánh', servingLabel: '20g (2 ô vuông)', servingGrams: 20, calories: 118, protein: 1.6, carbs: 9.2, fat: 8.5, fiber: 2.2, sugar: 4.8, sodium: 4 },
+  { id: 'snk-donut', name: 'Bánh Donut phủ sô-cô-la', category: 'Ăn vặt & Bánh', servingLabel: '1 cái (70g)', servingGrams: 70, calories: 280, protein: 3.5, carbs: 34.0, fat: 14.5, fiber: 1.2, sugar: 17.0, sodium: 230 },
+  { id: 'snk-muffin', name: 'Bánh Muffin việt quất', category: 'Ăn vặt & Bánh', servingLabel: '1 cái (85g)', servingGrams: 85, calories: 310, protein: 4.8, carbs: 46.0, fat: 12.0, fiber: 1.5, sugar: 24.0, sodium: 290 },
+  { id: 'snk-banh-gao-lut', name: 'Bánh gạo lứt ăn kiêng (Rice Cake)', category: 'Ăn vặt & Bánh', servingLabel: '2 miếng (20g)', servingGrams: 20, calories: 76, protein: 1.5, carbs: 16.2, fat: 0.5, fiber: 0.8, sugar: 0.2, sodium: 35 },
+  { id: 'snk-snack-khoai-tay', name: 'Snack khoai tây chiên (Lay’s / Oishi)', category: 'Ăn vặt & Bánh', servingLabel: '1 gói nhỏ (45g)', servingGrams: 45, calories: 240, protein: 2.8, carbs: 24.0, fat: 15.0, fiber: 1.8, sugar: 0.8, sodium: 260 },
+  { id: 'snk-bong-ngo', name: 'Bỏng ngô (Popcorn) bơ đường rạp phim', category: 'Ăn vặt & Bánh', servingLabel: '1 hộp vừa (80g)', servingGrams: 80, calories: 390, protein: 5.5, carbs: 54.0, fat: 17.5, fiber: 6.0, sugar: 22.0, sodium: 320 },
+  { id: 'snk-sua-chua-nep-cam', name: 'Sữa chua nếp cẩm', category: 'Ăn vặt & Bánh', servingLabel: '1 hũ (180g)', servingGrams: 180, calories: 220, protein: 5.5, carbs: 38.0, fat: 4.8, fiber: 1.5, sugar: 20.0, sodium: 65 },
+  { id: 'snk-che-buoi', name: 'Chè bưởi nước cốt dừa', category: 'Ăn vặt & Bánh', servingLabel: '1 chén (250g)', servingGrams: 250, calories: 310, protein: 3.5, carbs: 54.0, fat: 9.0, fiber: 2.2, sugar: 32.0, sodium: 80 },
+  { id: 'snk-che-dau-den', name: 'Chè đậu đen nước cốt dừa', category: 'Ăn vặt & Bánh', servingLabel: '1 chén (250g)', servingGrams: 250, calories: 295, protein: 7.5, carbs: 49.0, fat: 7.5, fiber: 5.0, sugar: 26.0, sodium: 60 },
+  { id: 'snk-rau-cau-dua', name: 'Thạch rau câu dừa', category: 'Ăn vặt & Bánh', servingLabel: '2 miếng (120g)', servingGrams: 120, calories: 105, protein: 0.6, carbs: 22.0, fat: 1.5, fiber: 0.5, sugar: 19.0, sodium: 20 },
+  { id: 'snk-xoai-lac', name: 'Xoài lắc muối ớt', category: 'Ăn vặt & Bánh', servingLabel: '1 hộp (200g)', servingGrams: 200, calories: 145, protein: 1.5, carbs: 35.0, fat: 0.5, fiber: 3.2, sugar: 24.0, sodium: 780 },
+  { id: 'snk-hat-macca', name: 'Hạt Macca tách vỏ', category: 'Ăn vặt & Bánh', servingLabel: '28g (10 hạt)', servingGrams: 28, calories: 204, protein: 2.2, carbs: 3.9, fat: 21.5, fiber: 2.4, sugar: 1.3, sodium: 1 },
+  { id: 'snk-hat-bi', name: 'Hạt bí / Hạt hướng dương rang', category: 'Ăn vặt & Bánh', servingLabel: '28g (nhân)', servingGrams: 28, calories: 162, protein: 7.2, carbs: 4.5, fat: 13.8, fiber: 2.1, sugar: 0.5, sodium: 4 },
+  { id: 'snk-nho-kho', name: 'Nho khô', category: 'Ăn vặt & Bánh', servingLabel: '30g (1 nắm nhỏ)', servingGrams: 30, calories: 90, protein: 0.9, carbs: 23.8, fat: 0.1, fiber: 1.1, sugar: 17.7, sodium: 3 },
+  { id: 'snk-banh-pia', name: 'Bánh pía sầu riêng trứng muối', category: 'Ăn vặt & Bánh', servingLabel: '1 cái (100g)', servingGrams: 100, calories: 380, protein: 6.5, carbs: 56.0, fat: 14.5, fiber: 1.5, sugar: 24.0, sodium: 140 },
 ];
 
 export const EXERCISE_PRESETS: ExercisePreset[] = [
