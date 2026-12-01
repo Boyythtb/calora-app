@@ -193,14 +193,17 @@ export function App() {
 
   // Center the selected day inside the horizontal calendar strip (without touching window scroll)
   useEffect(() => {
-    if (activeTab !== 'home') return;
-    const container = calendarStripRef.current;
-    if (!container) return;
-    const activeBtn = container.querySelector<HTMLButtonElement>(`[data-date="${selectedDate}"]`);
-    if (!activeBtn) return;
-    const targetLeft = activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.clientWidth / 2;
-    container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-  }, [selectedDate, activeTab]);
+    if (activeTab !== 'home' || authLoading || (!authUser && !guestMode) || !profile.onboarded) return;
+    const raf = requestAnimationFrame(() => {
+      const container = calendarStripRef.current;
+      if (!container) return;
+      const activeBtn = container.querySelector<HTMLButtonElement>(`[data-date="${selectedDate}"]`);
+      if (!activeBtn) return;
+      const targetLeft = activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.clientWidth / 2;
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [selectedDate, activeTab, authLoading, authUser, guestMode, profile.onboarded]);
 
   const formulaTdee = useMemo(() => calculateTDEE(profile), [profile]);
   const adaptive = useMemo(() => calculateAdaptiveTDEE(foodLogs, weightLogs, formulaTdee), [foodLogs, weightLogs, formulaTdee]);
