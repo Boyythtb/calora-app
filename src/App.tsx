@@ -42,6 +42,7 @@ import {
   getTodayStr,
 } from './utils/nutrition';
 import { DEFAULT_PROFILE, storage } from './utils/storage';
+import { useDragScroll } from './utils/useDragScroll';
 import {
   logoutUser,
   saveDayDoc,
@@ -188,7 +189,8 @@ export function App() {
 
   const allFoods = useMemo(() => [...customFoods, ...GLOBAL_FOODS], [customFoods]);
   const calendarDays = useMemo(() => getCalendarRange(30, 3), []);
-  const calendarStripRef = useRef<HTMLDivElement>(null);
+  const calendarDrag = useDragScroll<HTMLDivElement>();
+  const calendarStripRef = calendarDrag.ref;
   const calendarInitializedRef = useRef(false);
   const loggedDateSet = useMemo(() => new Set(foodLogs.map((l) => l.date)), [foodLogs]);
 
@@ -540,7 +542,8 @@ export function App() {
             <div className="mb-4 flex min-w-0 items-center gap-2">
               <div
                 ref={calendarStripRef}
-                className="liquid-glass-subtle no-scrollbar flex min-w-0 flex-1 snap-x snap-mandatory gap-1 overflow-x-auto rounded-[22px] p-1.5"
+                {...calendarDrag.handlers}
+                className="liquid-glass-subtle no-scrollbar flex min-w-0 flex-1 cursor-grab snap-x snap-mandatory gap-1 overflow-x-auto rounded-[22px] p-1.5 select-none active:cursor-grabbing"
               >
                 {calendarDays.map((d) => {
                   const selected = d.date === selectedDate;

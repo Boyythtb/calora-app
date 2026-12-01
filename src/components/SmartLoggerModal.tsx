@@ -25,6 +25,7 @@ import {
 } from '../types/nutrition';
 import { analyzeFoodPhoto, analyzeFoodText, searchOnlineFoods } from '../services/aiService';
 import { compressImageToBase64 } from '../utils/nutrition';
+import { useDragScroll } from '../utils/useDragScroll';
 
 interface SmartLoggerModalProps {
   isOpen: boolean;
@@ -78,6 +79,7 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
 
   // Search state
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const categoryDrag = useDragScroll<HTMLDivElement>();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'Tất cả' | 'Yêu thích' | FoodCategory>('Tất cả');
   const [selectedFood, setSelectedFood] = useState<FoodItem | null>(null);
@@ -504,14 +506,11 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
                       </p>
                     )}
 
-                    {/* Category Pills (wrap neatly on desktop, swipeable + wheel-scrollable on mobile) */}
+                    {/* Category Pills (1 row, click-and-drag + wheel + touch swipe) */}
                     <div
-                      onWheel={(e) => {
-                        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-                          e.currentTarget.scrollLeft += e.deltaY;
-                        }
-                      }}
-                      className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible"
+                      ref={categoryDrag.ref}
+                      {...categoryDrag.handlers}
+                      className="no-scrollbar flex cursor-grab items-center gap-1.5 overflow-x-auto pb-0.5 select-none active:cursor-grabbing"
                     >
                       {CATEGORIES.map((cat) => (
                         <button
