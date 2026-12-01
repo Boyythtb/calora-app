@@ -34,10 +34,19 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onGuestMode }) => {
     if (code.includes('invalid-email')) {
       return 'Định dạng email không hợp lệ.';
     }
+    if (code.includes('operation-not-allowed')) {
+      return 'Phương thức đăng nhập này chưa được bật trên Firebase Console (Authentication → Sign-in method).';
+    }
+    if (code.includes('unauthorized-domain')) {
+      return `Tên miền "${window.location.hostname}" chưa được thêm vào Authorized domains trên Firebase Console.`;
+    }
+    if (code.includes('popup-blocked')) {
+      return 'Trình duyệt đang chặn cửa sổ đăng nhập Google. Hãy cho phép popup hoặc dùng Email.';
+    }
     if (code.includes('popup-closed-by-user')) {
       return 'Bạn đã đóng cửa sổ đăng nhập Google.';
     }
-    return 'Không thể đăng nhập lúc này. Vui lòng thử lại.';
+    return `Không thể đăng nhập (${code || 'lỗi kết nối'}). Vui lòng thử lại.`;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
