@@ -149,6 +149,24 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
   const handleConfirmSelectedFood = () => {
     if (!selectedFood) return;
     const mult = Math.max(0.25, servings);
+    const isOnlineLookup = selectedFood.id.startsWith('off-') || selectedFood.id.startsWith('ai-lookup-');
+
+    if (isOnlineLookup) {
+      const alreadySaved = allFoods.some(
+        (f) => f.category === 'Món của tôi' && f.name.toLowerCase() === selectedFood.name.toLowerCase()
+      );
+      if (!alreadySaved) {
+        onSaveCustomFood({
+          ...selectedFood,
+          id: `custom-${Date.now()}`,
+          category: 'Món của tôi',
+          isCustom: true,
+        });
+      }
+      setOnlineResults([]);
+      setQuery('');
+    }
+
     onAddEntries([
       {
         date: selectedDate,
@@ -165,7 +183,7 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
         fiber: Math.round(selectedFood.fiber * mult * 10) / 10,
         sugar: Math.round(selectedFood.sugar * mult * 10) / 10,
         sodium: Math.round(selectedFood.sodium * mult),
-        source: selectedFood.id.startsWith('off-') ? 'barcode' : selectedFood.isCustom ? 'custom' : 'db',
+        source: selectedFood.id.startsWith('off-') ? 'barcode' : selectedFood.isCustom || isOnlineLookup ? 'custom' : 'db',
       },
     ]);
     setSelectedFood(null);
@@ -557,11 +575,19 @@ export const SmartLoggerModal: React.FC<SmartLoggerModalProps> = ({
 
                   {/* ONLY THIS FOOD LIST SCROLLS */}
                   <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pb-5">
-                    {onlineResults.length > 0 && (
+                    {onlineResults.length > 0 && (category === 'Tất cả' || category === 'Món của tôi') && (
                       <div className="space-y-1.5">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
-                          Kết quả tra cứu trực tuyến
-                        </p>
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
+                            Kết quả tra cứu trực tuyến
+                          </p>
+                          <button
+                            onClick={() => setOnlineResults([])}
+                            className="text-[11px] font-semibold text-slate-400 hover:text-slate-700"
+                          >
+                            Ẩn kết quả
+                          </button>
+                        </div>
                         {onlineResults.map((food) => (
                           <button
                             key={food.id}
